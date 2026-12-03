@@ -18,6 +18,15 @@
   :ensure nil
   :commands (dsh-emacs dsh-emacs-new-session))
 
+;; 新会话默认 agent preset：`terse' 是 dsh profile 里自定义的“极简回答风格”
+;; preset（profile patch ~/.dsh/profiles/web/cordis.patch.yml 里声明），
+;; 与内置 standard 的唯一差别是 persona 前缀那一句。
+;; nil 表示交给 host 决定；这里显式指定，dsh-emacs 的 `c' 建会话就直接用它。
+;; 服务端没有该 preset 时，客户端会提示 "Preset terse unavailable; using the
+;; host default" 并回落到 host 默认值，不会阻断建会话，所以设错也不会卡住。
+(setq dsh-emacs-default-preset "terse")
+
+
 ;; 历史用户消息：整行底色，和助手输出在视觉上分开（文字颜色保持默认）。
 ;; 底色故意不用代码块的 #32302f，改成带蓝调的 #263238（浅色 #e6f4f7），
 ;; 这样用户消息是冷色调、代码块是暖灰，两种面板不会混。
