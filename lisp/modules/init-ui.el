@@ -245,6 +245,10 @@ standard Emacs keybindings, respecting the current mode's keymap."
   "Return formatted buffer name with status-based coloring."
   (let ((name (buffer-name)))
     (cond
+     ;; AGY 聊天 buffer：去掉 `agy:' 前缀，不用已修改的红色标示
+     ((derived-mode-p 'agy-emash-mode)
+      (let ((display-name (replace-regexp-in-string "\\`\\(\\*?\\)agy:" "\\1" name)))
+        (propertize display-name 'face 'mode-line-buffer-id)))
      ;; 只读
      (buffer-read-only
       (propertize name 'face '(:foreground "#fe8019" :weight bold)))
@@ -272,6 +276,14 @@ them after every command (requires `line-number-mode' and
 `column-number-mode' to be enabled)."
   (propertize "%l:%c" 'face 'font-lock-type-face))
 
+(defun custom-modeline-agy-status ()
+  "Return AGY model/status segment if not already in `mode-line-misc-info'."
+  (when (and (derived-mode-p 'agy-emash-mode)
+             (fboundp 'agy-emash-render-mode-line)
+             (not (member '(:eval (agy-emash-render-mode-line))
+                          mode-line-misc-info)))
+    (agy-emash-render-mode-line)))
+
 (defun custom-modeline-separator ()
   "Return a separator."
   (propertize " | " 'face 'custom-modeline-separator))
@@ -298,6 +310,8 @@ them after every command (requires `line-number-mode' and
     (:eval (let ((git-str (custom-modeline-git-branch)))
              (if git-str (concat " " git-str) "")))
     " "
+    (:eval (let ((agy-str (custom-modeline-agy-status)))
+             (if agy-str (concat agy-str " ") "")))
     mode-line-misc-info
     ;; 中间弹性空白，将右侧推到最右
     (:eval

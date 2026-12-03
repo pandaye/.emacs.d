@@ -8,7 +8,7 @@
   (dolist (feature '(init-ui init-tui init-gui init-editor init-completion
                      init-navigation init-vcs init-org init-markdown
                      init-input-method init-development init-lsp init-reader
-                     init-dsh init-keybindings))
+                     init-dsh init-agy init-keybindings))
     (should (featurep feature)))
   (should-not (featurep 'pandaye-init)))
 

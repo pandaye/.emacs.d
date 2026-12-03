@@ -74,6 +74,7 @@
 (require 'init-lsp)
 (require 'init-reader)
 (require 'init-dsh)
+(require 'init-agy)
 (require 'init-keybindings)
 
 (provide 'init)
