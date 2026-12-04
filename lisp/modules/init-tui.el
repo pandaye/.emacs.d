@@ -29,8 +29,9 @@
   :group 'fringe)
 
 ;; display-table 里的截断/续行字形在终端下才看得到效果。
-(defface fallback '((t :family "Fira Code Light"
-                       :foreground "gray"))
+;; 继承 `window-divider' 跟随当前主题的最低对比度分隔线配色（gruvbox-dark2：
+;; 真彩 #504945 / 256 色 #4e4e4e），且不带背景色，避免在 `hl-line' 上突兀。
+(defface fallback '((t :inherit window-divider))
   "Face for fallback display-table glyphs."
   :group 'faces)
 
@@ -41,7 +42,7 @@
   (set-display-table-slot standard-display-table 'truncation
                           (make-glyph-code ?… 'fallback))
   (set-display-table-slot standard-display-table 'wrap
-                          (make-glyph-code ?↩ 'fallback)))
+                          (make-glyph-code ?─ 'fallback)))
 
 (defun pandaye/tui--apply-clipboard ()
   "Route the clipboard through the terminal (OSC 52 or pbcopy/pbpaste)."
