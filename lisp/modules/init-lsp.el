@@ -13,6 +13,10 @@
   "Return nil in Common Lisp buffers handled by Corfu."
   (not (memq major-mode '(lisp-mode slime-repl-mode))))
 
+(defun pandaye/development-lsp-bridge-not-agy-buffer ()
+  "Return nil in `agy-emash-mode' buffers handled by Corfu."
+  (not (derived-mode-p 'agy-emash-mode)))
+
 (defvar-local pandaye/development-acm-candidate-selected nil)
 
 (defun pandaye/development-acm-mark-candidate-selected (&rest _)
@@ -92,6 +96,8 @@
 
   (add-to-list 'lsp-bridge-enable-predicates
                #'pandaye/development-lsp-bridge-not-common-lisp-buffer)
+  (add-to-list 'lsp-bridge-enable-predicates
+               #'pandaye/development-lsp-bridge-not-agy-buffer)
 
   (with-eval-after-load 'acm
     (add-to-list 'acm-continue-commands #'pandaye/development-acm-return-or-newline)
