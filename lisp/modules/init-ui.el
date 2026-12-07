@@ -245,8 +245,8 @@ standard Emacs keybindings, respecting the current mode's keymap."
   "Return formatted buffer name with status-based coloring."
   (let ((name (buffer-name)))
     (cond
-     ;; AGY 聊天 buffer：去掉 `agy: ' 前缀，不用已修改的红色标示
-     ((derived-mode-p 'agy-emash-mode)
+     ;; AGY / DSH 聊天 buffer：去掉 `agy: ' 前缀，不用已修改的红色标示
+     ((derived-mode-p 'agy-emash-mode 'dsh-emash-mode)
       (let ((display-name (replace-regexp-in-string "\\`\\(\\*?\\)agy:[ \t]*" "\\1" name)))
         (propertize display-name 'face 'mode-line-buffer-id)))
      ;; 只读
@@ -277,12 +277,18 @@ them after every command (requires `line-number-mode' and
   (propertize "%l:%c" 'face 'font-lock-type-face))
 
 (defun custom-modeline-agy-status ()
-  "Return AGY model/status segment if not already in `mode-line-misc-info'."
-  (when (and (derived-mode-p 'agy-emash-mode)
-             (fboundp 'agy-emash-render-mode-line)
-             (not (member '(:eval (agy-emash-render-mode-line))
-                          mode-line-misc-info)))
-    (agy-emash-render-mode-line)))
+  "Return AGY/DSH model/status segment if not already in `mode-line-misc-info'."
+  (cond
+   ((and (derived-mode-p 'agy-emash-mode)
+         (fboundp 'agy-emash-render-mode-line)
+         (not (member '(:eval (agy-emash-render-mode-line))
+                      mode-line-misc-info)))
+    (agy-emash-render-mode-line))
+   ((and (derived-mode-p 'dsh-emash-mode)
+         (fboundp 'dsh-emash-render-mode-line)
+         (not (member '(:eval (dsh-emash-render-mode-line))
+                      mode-line-misc-info)))
+    (dsh-emash-render-mode-line))))
 
 (defun custom-modeline-separator ()
   "Return a separator."
