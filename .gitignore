@@ -3,6 +3,7 @@
 __pycache__/
 .notes
 .python-environments/
+.venv/
 .venv-translate/
 elpa/
 eshell/

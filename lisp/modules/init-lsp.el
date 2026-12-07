@@ -75,6 +75,16 @@
   (c-basic-offset 4)
   (lsp-bridge-user-langserver-dir (expand-file-name "lsp-bridge-langserver" user-emacs-directory))
   :config
+  ;; 语言服务器（例如 cargo 安装的）常位于 PATH 之外；lsp-bridge 启动服务器
+  ;; 前会把 `exec-path' 合并进子进程的 PATH，所以这里补一条即可。
+  (add-to-list 'exec-path (expand-file-name "~/.cargo/bin"))
+
+  ;; lsp-bridge 的 Python 依赖装在 ~/.emacs.d/.venv，与 elpa 包目录解耦，
+  ;; 升级 lsp-bridge 不会把它删掉。依赖需要更新时，在包目录执行：
+  ;;   UV_PROJECT_ENVIRONMENT=~/.emacs.d/.venv uv sync
+  (setq lsp-bridge-python-command
+        (expand-file-name ".venv/bin/python" user-emacs-directory))
+
   (setq lsp-bridge-get-project-path-by-filepath
         (lambda (filename)
           "对 Go 文件优先查找 go.mod，其他文件使用默认行为"
@@ -84,8 +94,14 @@
                 (when-let* ((git-dir (locate-dominating-file filename ".git")))
                   (expand-file-name git-dir)))
             (let* ((result (dir-locals-find-file filename))
-                   (dir (if (consp result) (car result) result)))
-              (when dir (directory-file-name dir))))))
+                   (dir (if (consp result) (car result) result))
+                   ;; Emacs 31 起 `dir-locals-find-file' 在没有 .dir-locals.el
+                   ;; 时返回 nil，此时用项目标记文件兜底，避免退化到 git 根目录。
+                   (marker (or (locate-dominating-file filename ".lsp-bridge.json")
+                               (locate-dominating-file filename ".projectile"))))
+              ;; `locate-dominating-file' 返回缩写路径（~/...），必须展开。
+              (cond (dir (directory-file-name (expand-file-name dir)))
+                    (marker (directory-file-name (expand-file-name marker))))))))
 
   (setq lsp-bridge-get-single-lang-server-by-project
         (lambda (project-path filepath)
