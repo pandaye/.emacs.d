@@ -78,6 +78,29 @@
       (set-fontset-font t 'emoji
                         (font-spec :family pandaye/gui-emoji-font-family)))))
 
+(defun pandaye/gui--apply-fringe-indicators ()
+  "Use subtle low-contrast fringe bitmaps on the right fringe."
+  ;; 图形界面下只要 fringe 宽度非零，续行/截断就会走 `fringe-indicator-alist'。
+  ;; 左侧 6px fringe 专供 `diff-hl' 等使用，右侧 10px fringe 仅绘制低调的
+  ;; 短横（`─'）与三点（`…'），避免在续行开头再出现小点。
+  (when (fboundp 'define-fringe-bitmap)
+    (define-fringe-bitmap 'pandaye/gui-fringe-wrap
+      [#b11111111 #b11111111] 2 8 'center)
+    (define-fringe-bitmap 'pandaye/gui-fringe-truncation
+      [#b01010100 #b01010100] 2 8 'center)
+    (when (fboundp 'set-fringe-bitmap-face)
+      (set-fringe-bitmap-face 'pandaye/gui-fringe-wrap 'shadow)
+      (set-fringe-bitmap-face 'pandaye/gui-fringe-truncation 'shadow))
+    (setq-default fringe-indicator-alist
+                  (cons '(continuation nil pandaye/gui-fringe-wrap)
+                        (cons '(truncation nil pandaye/gui-fringe-truncation)
+                              (assq-delete-all
+                               'continuation
+                               (assq-delete-all
+                                'truncation
+                                (copy-alist
+                                 (default-value 'fringe-indicator-alist)))))))))
+
 (defun pandaye/gui--apply-globals ()
   "Apply GUI-only global settings.
 Idempotent; a daemon serving several frames may call it repeatedly."
@@ -95,7 +118,8 @@ Idempotent; a daemon serving several frames may call it repeatedly."
         frame-resize-pixelwise t
         mouse-wheel-scroll-amount (list pandaye/gui-wheel-scroll-lines))
   (when pandaye/gui-line-spacing
-    (setq-default line-spacing pandaye/gui-line-spacing)))
+    (setq-default line-spacing pandaye/gui-line-spacing))
+  (pandaye/gui--apply-fringe-indicators))
 
 (defun pandaye/gui--apply-frame (&optional frame)
   "Apply GUI display settings to FRAME.
@@ -105,6 +129,10 @@ function is safe to run from `after-make-frame-functions'."
     (when (display-graphic-p frame)
       (pandaye/gui--apply-globals)
       (pandaye/gui--apply-fonts frame)
+      ;; daemon 启动时 `early-init.el' 里的 `display-graphic-p' 为 nil，
+      ;; 这里补设每帧 fringe 宽度，确保新建图形帧与直接启动一致（左 6 右 10）。
+      (set-frame-parameter frame 'left-fringe 6)
+      (set-frame-parameter frame 'right-fringe 10)
       t)))
 
 (add-hook 'after-make-frame-functions #'pandaye/gui--apply-frame)

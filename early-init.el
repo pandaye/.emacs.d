@@ -50,8 +50,8 @@
 ;; 只设初始窗口几何。字体与菜单栏/工具栏/滚动条由 lisp/modules/init-gui.el
 ;; 按帧处理，这里再设一遍只会先套上旧字体再被覆盖。
 (when (display-graphic-p)
-  (push '(left-fringe . 3) default-frame-alist)
-  (push '(right-fringe . 0) default-frame-alist)
+  (push '(left-fringe . 6) default-frame-alist)
+  (push '(right-fringe . 10) default-frame-alist)
   (push '(internal-border-width . 5) default-frame-alist)
   (push '(width . 140) default-frame-alist)
   (push '(height . 40) default-frame-alist))

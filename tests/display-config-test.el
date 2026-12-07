@@ -48,6 +48,7 @@
   (let ((use-dialog-box t)
         (use-file-dialog t)
         (wheel mouse-wheel-scroll-amount)
+        (indicators (copy-alist (default-value 'fringe-indicator-alist)))
         (fonts-applied nil))
     (cl-letf (((symbol-function 'display-graphic-p) (lambda (&optional _frame) t))
               ((symbol-function 'pandaye/gui--apply-fonts)
@@ -59,8 +60,20 @@
             (should-not use-dialog-box)
             (should-not use-file-dialog)
             (should (equal mouse-wheel-scroll-amount
-                           (list pandaye/gui-wheel-scroll-lines))))
-        (setq mouse-wheel-scroll-amount wheel)))))
+                           (list pandaye/gui-wheel-scroll-lines)))
+            (should (memq 'pandaye/gui-fringe-wrap fringe-bitmaps))
+            (should (memq 'pandaye/gui-fringe-truncation fringe-bitmaps))
+            (should (equal (assq 'continuation (default-value 'fringe-indicator-alist))
+                           '(continuation nil pandaye/gui-fringe-wrap)))
+            (should (equal (assq 'truncation (default-value 'fringe-indicator-alist))
+                           '(truncation nil pandaye/gui-fringe-truncation)))
+            ;; 幂等：重复应用不会产生重复的 alist 项。
+            (should (pandaye/gui--apply-frame nil))
+            (should (= 1 (cl-count 'continuation
+                                   (default-value 'fringe-indicator-alist)
+                                   :key #'car))))
+        (setq mouse-wheel-scroll-amount wheel)
+        (setq-default fringe-indicator-alist indicators)))))
 
 (ert-deftest display-config-cursor-color-follows-frame-type ()
   (let (captured sent)
