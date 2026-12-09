@@ -22,6 +22,7 @@
 
 (global-set-key (kbd "C-c b r") #'revert-buffer)
 (global-set-key (kbd "C-c b p") #'projectile-ibuffer)
+(global-set-key (kbd "C-c b a") #'pandaye/completion-consult-agent-buffer)
 
 (global-set-key (kbd "M-o") #'pandaye/editor-hyperbole-action-key)
 (global-set-key [remap other-window] #'ace-window)

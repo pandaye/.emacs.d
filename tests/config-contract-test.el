@@ -27,6 +27,7 @@
     ("C-c w q" . delete-window)
     ("C-c b r" . revert-buffer)
     ("C-c b p" . projectile-ibuffer)
+    ("C-c b a" . pandaye/completion-consult-agent-buffer)
     ("C-c t p" . pandaye/navigation-dired-project-root)
     ("C-c t t" . pandaye/navigation-dired-project-root)
     ("C-c j s" . magit-status)

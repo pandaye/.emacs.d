@@ -246,7 +246,7 @@ standard Emacs keybindings, respecting the current mode's keymap."
   (let ((name (buffer-name)))
     (cond
      ;; AGY / DSH 聊天 buffer：去掉 `agy: ' 前缀，不用已修改的红色标示
-     ((derived-mode-p 'agy-emash-mode 'dsh-emash-mode)
+     ((derived-mode-p 'emash-mode 'agy-emash-mode 'dsh-emash-mode)
       (let ((display-name (replace-regexp-in-string "\\`\\(\\*?\\)agy:[ \t]*" "\\1" name)))
         (propertize display-name 'face 'mode-line-buffer-id)))
      ;; 只读
@@ -278,17 +278,11 @@ them after every command (requires `line-number-mode' and
 
 (defun custom-modeline-agy-status ()
   "Return AGY/DSH model/status segment if not already in `mode-line-misc-info'."
-  (cond
-   ((and (derived-mode-p 'agy-emash-mode)
-         (fboundp 'agy-emash-render-mode-line)
-         (not (member '(:eval (agy-emash-render-mode-line))
-                      mode-line-misc-info)))
-    (agy-emash-render-mode-line))
-   ((and (derived-mode-p 'dsh-emash-mode)
-         (fboundp 'dsh-emash-render-mode-line)
-         (not (member '(:eval (dsh-emash-render-mode-line))
-                      mode-line-misc-info)))
-    (dsh-emash-render-mode-line))))
+  (when (and (derived-mode-p 'emash-mode)
+             (fboundp 'emash-transcript-mode-line)
+             (not (member '(:eval (emash-transcript-mode-line))
+                          mode-line-misc-info)))
+    (emash-transcript-mode-line)))
 
 (defun custom-modeline-separator ()
   "Return a separator."

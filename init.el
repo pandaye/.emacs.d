@@ -73,8 +73,7 @@
 (require 'init-development)
 (require 'init-lsp)
 (require 'init-reader)
-(require 'init-dsh)
-(require 'init-agy)
+(require 'init-aiagent)
 (require 'init-keybindings)
 
 (provide 'init)

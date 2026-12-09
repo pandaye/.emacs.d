@@ -209,13 +209,20 @@ current repository root."
        (propertize (make-string padding ?\s) 'face 'pandaye/completion-consult-buffer-annotation)
        (propertize directory 'face 'pandaye/completion-consult-buffer-directory))))
 
+  (defun pandaye/completion-consult-buffer--agent-p (buffer)
+    "Return non-nil when BUFFER is an active AI agent chat buffer."
+    (with-current-buffer buffer
+      (derived-mode-p 'emash-mode 'agy-emash-mode 'dsh-emash-mode)))
+
   (defun pandaye/completion-consult-buffer-annotate (candidate)
     "Annotate buffer CANDIDATE with status, mode and right-aligned dirname."
     (when-let* ((buffer (pandaye/completion-consult-buffer--candidate-buffer candidate)))
       (let* ((file (buffer-file-name buffer))
-             (directory (and file
-                             (abbreviate-file-name
-                              (file-name-directory file))))
+             (directory (cond
+                         (file (abbreviate-file-name (file-name-directory file)))
+                         ((pandaye/completion-consult-buffer--agent-p buffer)
+                          (abbreviate-file-name
+                           (buffer-local-value 'default-directory buffer)))))
              (left (format " %s  %-18s"
                            (pandaye/completion-consult-buffer--status buffer)
                            (pandaye/completion-consult-buffer--mode-name buffer))))
@@ -241,14 +248,34 @@ current repository root."
         (mapcar #'pandaye/completion-consult-buffer--annotated-source consult-buffer-sources)
       consult-buffer-sources))
 
-  (defun pandaye/completion-consult-buffer ()
-    "Run `consult-buffer' with custom buffer annotations."
-    (interactive)
-    (let* ((sources (pandaye/completion-consult-buffer--sources))
-           (pandaye/completion-consult-buffer--annotation-width
+  (defun pandaye/completion-consult-buffer--run (sources)
+    "Run `consult-buffer' over SOURCES with precomputed annotation width."
+    (let* ((pandaye/completion-consult-buffer--annotation-width
             (pandaye/completion-consult-buffer--compute-annotation-width sources))
            (consult-preview-key nil))
       (consult-buffer sources)))
+
+  (defun pandaye/completion-consult-buffer ()
+    "Run `consult-buffer' with custom buffer annotations."
+    (interactive)
+    (pandaye/completion-consult-buffer--run
+     (pandaye/completion-consult-buffer--sources)))
+
+  (defun pandaye/completion-consult-agent-buffer ()
+    "Switch to an AI agent (`emash-mode') buffer using `consult-buffer'."
+    (interactive)
+    (let* ((items (lambda ()
+                    (consult--buffer-query
+                     :sort 'visibility
+                     :as #'consult--buffer-pair
+                     :predicate #'pandaye/completion-consult-buffer--agent-p))))
+      (unless (funcall items)
+        (user-error "No active agent buffers"))
+      (let* ((source (plist-put (copy-sequence consult-source-buffer) :items items))
+             (sources (if pandaye/completion-consult-buffer-annotations-mode
+                          (list (pandaye/completion-consult-buffer--annotated-source source))
+                        (list source))))
+        (pandaye/completion-consult-buffer--run sources))))
 
   (advice-add 'consult--annotate-align
               :around #'pandaye/completion-consult-buffer--align-annotation))

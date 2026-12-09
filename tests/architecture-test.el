@@ -47,7 +47,7 @@
                       init-editor init-completion init-navigation init-vcs
                       init-org init-org-writing init-org-gtd init-org-roam
                       init-markdown init-input-method init-development
-                      init-lsp init-reader init-dsh init-agy init-keybindings))
+                      init-lsp init-reader init-aiagent init-keybindings))
       (should (string-match-p (format "(require '%s)" module) contents)))))
 
 (ert-deftest architecture-features-have-no-configuration-dependencies ()
