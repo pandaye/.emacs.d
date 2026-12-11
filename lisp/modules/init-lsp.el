@@ -14,7 +14,7 @@
   (not (memq major-mode '(lisp-mode slime-repl-mode))))
 
 (defun pandaye/development-lsp-bridge-not-agy-buffer ()
-  "Return nil in `emash-mode' (`agy-emash-mode' / `dsh-emash-mode') buffers."
+  "Return nil in `emash-mode' buffers."
   (not (derived-mode-p 'emash-mode 'agy-emash-mode 'dsh-emash-mode)))
 
 (defvar-local pandaye/development-acm-candidate-selected nil)

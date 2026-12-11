@@ -5,6 +5,8 @@
 ;;   - `emash-core'：共享 UI / Markdown / 折叠卡片 / 输入框 / 会话列表框架
 ;;   - `dsh-emash' ：DeepSeek Harness (`dsh web') 客户端
 ;;   - `agy-emash' ：Antigravity CLI (`agy acp --stdio') 客户端
+;;   - `codebuddy-emash'：CodeBuddy CLI (`codebuddy --acp') 客户端
+;;   - `codex-emash'：Codex CLI (`codex app-server') 客户端
 ;;
 ;; 按需添加/注释对应 `use-package' 即可增减 Agent 后端；更新用
 ;; `M-x package-vc-upgrade-all'。
@@ -21,6 +23,7 @@
   (when (and (fboundp 'lsp-bridge-mode)
              (bound-and-true-p lsp-bridge-mode))
     (lsp-bridge-mode -1))
+  (remove-hook 'completion-at-point-functions #'ispell-completion-at-point t)
   (setq-local corfu-auto-prefix 1
               corfu-auto-delay 0.05
               corfu-auto-trigger "/@"
@@ -58,6 +61,26 @@
              agy-emash-answer-permission
              agy-emash-reload
              agy-emash-disconnect))
+
+(use-package codebuddy-emash
+  :vc (:url "https://github.com/pandaye/codebuddy-emash.git" :branch "main" :rev "main")
+  :after emash-core
+  :commands (codebuddy-emash
+             codebuddy-emash-new-session
+             codebuddy-emash-open-session
+             codebuddy-emash-answer-permission
+             codebuddy-emash-reload
+             codebuddy-emash-disconnect))
+
+(use-package codex-emash
+  :vc (:url "https://github.com/pandaye/codex-emash.git" :branch "main" :rev "main")
+  :after emash-core
+  :commands (codex-emash
+             codex-emash-new-session
+             codex-emash-open-session
+             codex-emash-usage
+             codex-emash-reload
+             codex-emash-disconnect))
 
 (provide 'init-aiagent)
 ;;; init-aiagent.el ends here
