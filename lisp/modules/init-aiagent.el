@@ -33,7 +33,17 @@
 
 (use-package emash-core
   :vc (:url "https://github.com/pandaye/emash-core.git" :branch "main" :rev "main")
-  :commands (emash-core-reload emash-mode emash-session-list-mode)
+  :commands (emash-core-reload emash-mode emash-session-list-mode
+             emash-mcp-start emash-mcp-stop)
+  ;; :config
+  ;; 可选双向委派。填写实际目录和两端模型目录中的 ID 后启用。
+  ;; (setq emash-agent-allowed-roots '("/absolute/project")
+  ;;       emash-agent-profiles
+  ;;       '(("codex-reviewer" :backend codex :access read-only
+  ;;          :description "只读评审" :model "<codex-model>" :effort "high")
+  ;;         ("dsh-worker" :backend dsh :access workspace-write
+  ;;          :description "实现与修订" :provider "<provider>"
+  ;;          :model "<dsh-model>" :effort "high")))
   :hook (emash-mode . pandaye/aiagent-completion-setup))
 
 (use-package dsh-emash
