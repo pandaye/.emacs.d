@@ -65,9 +65,11 @@ init.el -> core / modules -> features -> Emacs 内置库
 
 ** Emash 双向委派（可选）
 
-在 =lisp/modules/init-aiagent.el= 的 =use-package emash-core= 内启用注释中的角色示例，填写允许的本地工程目录、实际模型 ID 和思考强度。保留 =emash-agent-confirm= 默认值，每次新建委派需要人工确认。DSH 的 =workspace-write= 预设应配置工作区沙箱和 =ask= 审批。仅连接可信本机客户端，持有任务 ID 的客户端能续写和取消该任务。
+在 =lisp/modules/init-aiagent.el= 的 =use-package emash-core= 内配置委派角色。任何能连接本机 socket 的客户端都可以指定任意已存在的本地绝对目录发起委派，Emash 不读取项目的信任记录，也不再弹出委派确认。仅连接可信客户端，持有任务 ID 的客户端能续写和取消该任务。
 
-1. 确认本机有 =socat= 和 =openssl= 。通过 =install -d -m 700 ~/.emacs.d/run= 创建私有目录。运行 =M-x emash-mcp-start= ，输入 =~/.emacs.d/run/emash.sock= 。每个 Emacs 实例使用不同路径。
+Codex 只读评审使用 =medium= ，DSH 编码使用 =:effort "default"= 沿用模型默认值。DSH 的 =workspace-write= 预设应配置工作区沙箱和 =ask= 审批。
+
+1. 确认本机有 =socat= 和 =openssl= 。交互式 Emacs 启动时自动创建私有目录并监听 =~/.emacs.d/run/emash.sock= 。已有实例占用时不会抢占。停止后用 =M-x pandaye/aiagent-start-mcp= 重新启动。
 2. 把下面两段里的 =/absolute/emash.sock= 改为同一个真实绝对路径。Codex 使用 =~/.codex/config.toml= 。
 
 #+begin_src toml
@@ -90,4 +92,4 @@ args = ["STDIO", "UNIX-CONNECT:/absolute/emash.sock"]
 #+end_src
 
 4. 重启对应客户端进程，检查 =list_agents= 。可将 =elpa/emash-core/skills/emash-dispatch/= 链接到客户端的技能目录，或在主会话中明确要求读取该目录的 =SKILL.md= 。例如“让 Codex 只读评审当前改动，修订后请原会话复查”。
-5. 在任意 Emash 聊天按 =C-c C-a= 处理委派、权限和提问。共享目录只看磁盘内容，先保存待评审文件。关闭子聊天可能丢失执行状态，先取消任务并核对磁盘变更。停用时运行 =M-x emash-mcp-stop= 并移除两端配置。停止监听保留任务，退出 Emacs 后任务表丢失。
+5. 在任意 Emash 聊天按 =C-c C-a= 处理子会话的权限和提问。共享目录只看磁盘内容，先保存待评审文件。关闭子聊天可能丢失执行状态，先取消任务并核对磁盘变更。本次会话可用 =M-x emash-mcp-stop= 停止监听。长期停用还需移除 =init-aiagent.el= 中的自动启动逻辑和两端配置。停止监听保留任务，退出 Emacs 后任务表丢失。

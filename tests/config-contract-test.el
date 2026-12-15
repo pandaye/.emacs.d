@@ -49,6 +49,11 @@
     ("M-o" . pandaye/editor-hyperbole-action-key))
   "Global bindings preserved by the configuration refactor.")
 
+(ert-deftest pandaye/aiagent-local-delegation ()
+  (require 'emash-core)
+  (should-not emash-agent-confirm)
+  (should (eq emash-agent-allowed-roots t)))
+
 (ert-deftest config-contract-preserves-global-keybindings ()
   (dolist (binding pandaye/test-global-keybindings)
     (should (eq (key-binding (kbd (car binding))) (cdr binding)))

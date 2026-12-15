@@ -35,16 +35,23 @@
   :vc (:url "https://github.com/pandaye/emash-core.git" :branch "main" :rev "main")
   :commands (emash-core-reload emash-mode emash-session-list-mode
              emash-mcp-start emash-mcp-stop)
-  ;; :config
-  ;; 可选双向委派。填写实际目录和两端模型目录中的 ID 后启用。
-  ;; (setq emash-agent-allowed-roots '("/absolute/project")
-  ;;       emash-agent-profiles
-  ;;       '(("codex-reviewer" :backend codex :access read-only
-  ;;          :description "只读评审" :model "<codex-model>" :effort "high")
-  ;;         ("dsh-worker" :backend dsh :access workspace-write
-  ;;          :description "实现与修订" :provider "<provider>"
-  ;;          :model "<dsh-model>" :effort "high")))
-  :hook (emash-mode . pandaye/aiagent-completion-setup))
+  :hook (emash-mode . pandaye/aiagent-completion-setup)
+  :config
+  ;; 允许任意本地工作目录，子会话沿用各自的权限策略。
+  (setq emash-agent-confirm nil
+        emash-agent-allowed-roots t
+        emash-agent-profiles
+        '(("codex-reviewer" :backend codex :access read-only
+           :description "只读评审与复审" :model "gpt-6.3-astra" :effort "medium")
+          ("dsh-worker" :backend dsh :access workspace-write
+           :description "编码与修订" :provider "uniapi"
+           :model "origin-deepseek-v4-flash-vision" :effort "default")))
+  (face-spec-set 'emash-user-body-face
+                 '((t :inherit org-block :foreground "#5FAFFF" :extend t))
+                 'face-defface-spec)
+  (face-spec-set 'emash-user-rail-face
+                 '((t :inherit emash-user-body-face :foreground "#87CEFF" :weight bold :extend nil))
+                 'face-defface-spec))
 
 (use-package dsh-emash
   :vc (:url "https://github.com/pandaye/dsh-emash.git" :branch "main" :rev "main")
@@ -91,6 +98,23 @@
              codex-emash-usage
              codex-emash-reload
              codex-emash-disconnect))
+
+(defun pandaye/aiagent-start-mcp ()
+  "在本实例启动 Emash 协作服务，保留已有实例的监听。"
+  (interactive)
+  (require 'emash-core)
+  (let* ((dir (expand-file-name "run" user-emacs-directory))
+         (socket (expand-file-name "emash.sock" dir)))
+    (unless (file-directory-p dir)
+      (make-directory dir)
+      (set-file-modes dir #o700))
+    (unless (file-exists-p socket)
+      (emash-mcp-start socket))))
+
+(unless noninteractive
+  (if after-init-time
+      (pandaye/aiagent-start-mcp)
+    (add-hook 'after-init-hook #'pandaye/aiagent-start-mcp)))
 
 (provide 'init-aiagent)
 ;;; init-aiagent.el ends here
