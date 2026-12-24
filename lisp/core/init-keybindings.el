@@ -5,6 +5,16 @@
 
 ;;; Code:
 
+(defun pandaye/suspend-frame-gui-only ()
+  "Suspend/iconify frame on GUI frames; ignore accidental tty suspend keys."
+  (interactive)
+  (if (display-graphic-p)
+      (suspend-frame)
+    (message "终端下已禁用 C-z / C-x C-z 挂起（避免触发 Emacs stopped）")))
+
+(global-set-key (kbd "C-z") #'pandaye/suspend-frame-gui-only)
+(global-set-key (kbd "C-x C-z") #'pandaye/suspend-frame-gui-only)
+
 (global-set-key (kbd "C-c f s") #'save-buffer)
 (global-set-key (kbd "C-c f r") #'projectile-ripgrep)
 (global-set-key (kbd "C-c f d") #'common-dirs-find-file)

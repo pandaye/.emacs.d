@@ -46,6 +46,8 @@
     ("C-c ." . pandaye/input-rimel-toggle-ascii-punct)
     ("C-." . pandaye/input-rimel-toggle-ascii-punct)
     ("C-c d d" . tmux-manager-switch-to-buffer)
+    ("C-z" . pandaye/suspend-frame-gui-only)
+    ("C-x C-z" . pandaye/suspend-frame-gui-only)
     ("M-o" . pandaye/editor-hyperbole-action-key))
   "Global bindings preserved by the configuration refactor.")
 

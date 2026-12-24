@@ -99,17 +99,49 @@
              codex-emash-reload
              codex-emash-disconnect))
 
+(defun pandaye/aiagent--socket-live-p (socket)
+  "Return non-nil when local Unix SOCKET accepts connections."
+  (let (proc)
+    (unwind-protect
+        (condition-case nil
+            (progn
+              (setq proc (make-network-process
+                          :name "emash-mcp-probe"
+                          :family 'local
+                          :service socket
+                          :noquery t))
+              t)
+          (file-error nil))
+      (when (processp proc)
+        (delete-process proc)))))
+
 (defun pandaye/aiagent-start-mcp ()
-  "在本实例启动 Emash 协作服务，保留已有实例的监听。"
+  "在本实例启动 Emash 协作服务，清理陈旧 socket 但保留活跃实例的监听。"
   (interactive)
   (require 'emash-core)
-  (let* ((dir (expand-file-name "run" user-emacs-directory))
-         (socket (expand-file-name "emash.sock" dir)))
-    (unless (file-directory-p dir)
-      (make-directory dir)
-      (set-file-modes dir #o700))
-    (unless (file-exists-p socket)
-      (emash-mcp-start socket))))
+  (unless (and (boundp 'emash-mcp--server)
+               (process-live-p emash-mcp--server))
+    (let* ((dir (expand-file-name "run" user-emacs-directory))
+           (socket (expand-file-name "emash.sock" dir)))
+      (unless (file-directory-p dir)
+        (make-directory dir)
+        (set-file-modes dir #o700))
+      (cond
+       ((not (or (file-exists-p socket) (file-symlink-p socket)))
+        (emash-mcp-start socket))
+       ((pandaye/aiagent--socket-live-p socket)
+        nil)
+       (t
+        (let ((attrs (file-attributes socket)))
+          (if (and attrs
+                   (not (file-symlink-p socket))
+                   (equal (file-attribute-user-id attrs) (user-uid))
+                   (string-prefix-p "s" (file-attribute-modes attrs)))
+              (progn
+                (delete-file socket)
+                (emash-mcp-start socket))
+            (message "Emash MCP: %s exists and is not a stale user socket; skipping start"
+                     socket))))))))
 
 (unless noninteractive
   (if after-init-time
