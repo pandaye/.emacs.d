@@ -34,7 +34,7 @@
 (use-package emash-core
   :vc (:url "https://github.com/pandaye/emash-core.git" :branch "main" :rev "main")
   :commands (emash-core-reload emash-mode emash-session-list-mode
-             emash-mcp-start emash-mcp-stop)
+             emash-mcp-start emash-mcp-stop emash-agent-cleanup)
   :hook (emash-mode . pandaye/aiagent-completion-setup)
   :config
   ;; 允许任意本地工作目录，子会话沿用各自的权限策略。

@@ -83,6 +83,10 @@
                 org-agenda-finalize-hook))
   (should (memq #'pandaye/org-agenda-dim-block-separators
                 org-agenda-finalize-hook))
+  (should (= gc-cons-threshold pandaye/defaults-gc-cons-threshold))
+  (should (= gc-cons-percentage 0.2))
+  (should (memq #'pandaye/defaults--minibuffer-gc-setup minibuffer-setup-hook))
+  (should (memq #'pandaye/defaults--minibuffer-gc-restore minibuffer-exit-hook))
   (should (advice-member-p #'cursor-display-refresh-cursor-color-after-input-method
                            'toggle-input-method)))
 
